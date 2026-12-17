@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102a43">
+<link rel="manifest" href="manifest.json">
+<title>הכספים שלי</title>
+<style>
+:root{--navy:#102a43;--blue:#176b87;--bg:#f3f6f9;--card:#fff;--muted:#627487;--line:#e2e8ef;--green:#16845b;--red:#c43d4b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#182b3a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+header{background:var(--navy);color:#fff;padding:22px 18px 20px;border-radius:0 0 22px 22px}
+header .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+h1{font-size:23px;margin:0}header p{margin:6px 0 0;color:#c7d5e1;font-size:13px}
+main{max-width:760px;margin:auto;padding:16px 14px 100px}
+.hero{background:linear-gradient(135deg,#176b87,#102a43);color:white;padding:18px;border-radius:18px;margin-top:-4px;box-shadow:0 8px 22px #102a4322}
+.hero small{color:#d6e7ee}.total{font-size:32px;font-weight:750;margin:7px 0 14px;direction:ltr;text-align:right}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat{background:#ffffff18;border:1px solid #ffffff25;border-radius:12px;padding:10px}.stat span{display:block;color:#d6e7ee;font-size:12px}.stat b{display:block;font-size:18px;margin-top:4px;direction:ltr;text-align:right}
+.tabs{display:flex;gap:7px;overflow:auto;padding:15px 0 12px}.tab{border:1px solid var(--line);background:white;border-radius:20px;padding:9px 14px;white-space:nowrap;color:#345; font-weight:600}.tab.active{background:var(--navy);color:white;border-color:var(--navy)}
+.panel{display:none}.panel.active{display:block}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:10px 2px 12px;gap:10px}.section-head h2{font-size:18px;margin:0}
+button{font:inherit;cursor:pointer}.primary{background:var(--blue);color:white;border:0;border-radius:11px;padding:10px 14px;font-weight:650}.secondary{background:white;color:var(--navy);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px;margin-bottom:10px}
+.empty{text-align:center;color:var(--muted);padding:28px 12px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px}.item strong{display:block}.sub{font-size:12px;color:var(--muted);margin-top:4px}.amount{font-weight:750;direction:ltr;white-space:nowrap}.positive{color:var(--green)}.negative{color:var(--red)}
+.actions{display:flex;gap:7px;margin-top:10px}.actions button{font-size:12px;padding:6px 10px}
+label{display:block;font-size:13px;color:#40566a;margin:10px 0 5px}input,select,textarea{width:100%;padding:12px;border:1px solid #cbd6e0;border-radius:10px;background:white;font:inherit;color:#183044}textarea{min-height:70px;resize:vertical}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.full{grid-column:1/-1}
+dialog{border:0;border-radius:18px;width:min(94%,500px);padding:18px;box-shadow:0 18px 60px #0004}dialog::backdrop{background:#102a4377}dialog h3{margin:0 0 8px}.modal-actions{display:flex;gap:8px;margin-top:16px}.modal-actions button{flex:1}
+footer{font-size:11px;color:var(--muted);text-align:center;padding:18px 4px;line-height:1.5}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.notice{background:#fff8e8;border:1px solid #f0dfb6;border-radius:12px;padding:11px;font-size:12px;color:#6d5525;line-height:1.5}
+@media(max-width:420px){.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.total{font-size:28px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><h1>הכספים שלי</h1><p>ניהול ההון האישי שלך</p></div><span aria-hidden="true" style="font-size:28px">₪</span></div></header>
+<main>
+<section class="hero">
+ <small>ההון הנקי שלך</small><div class="total" id="netWorth">₪0</div>
+ <div class="stats">
+  <div class="stat"><span>סך נכסים</span><b id="assetsTotal">₪0</b></div>
+  <div class="stat"><span>סך התחייבויות</span><b id="liabilitiesTotal">₪0</b></div>
+  <div class="stat"><span>הכנסות החודש</span><b id="incomeTotal">₪0</b></div>
+  <div class="stat"><span>הוצאות החודש</span><b id="expenseTotal">₪0</b></div>
+ </div>
+</section>
+<nav class="tabs">
+ <button class="tab active" data-tab="overview">סקירה</button>
+ <button class="tab" data-tab="assets">נכסים והתחייבויות</button>
+ <button class="tab" data-tab="transactions">הכנסות והוצאות</button>
+ <button class="tab" data-tab="backup">גיבוי והגדרות</button>
+</nav>
+<section id="overview" class="panel active">
+ <div class="section-head"><h2>תמונת מצב</h2></div>
+ <div class="card"><div class="item"><div><strong>נכסים</strong><div class="sub">בנק, מזומן, השקעות, פנסיה, נדל״ן ועוד</div></div><b class="amount positive" id="overviewAssets">₪0</b></div></div>
+ <div class="card"><div class="item"><div><strong>התחייבויות</strong><div class="sub">משכנתאות והלוואות</div></div><b class="amount negative" id="overviewLiabilities">₪0</b></div></div>
+ <div class="card"><div class="item"><div><strong>תזרים החודש</strong><div class="sub">הכנסות פחות הוצאות</div></div><b class="amount" id="cashFlow">₪0</b></div></div>
+ <div class="notice">הנתונים באפליקציה הם נתונים שאתה מזין ידנית. בשלב זה אין חיבור לבנקים, לבתי השקעות או לגופים פנסיוניים.</div>
+</section>
+<section id="assets" class="panel">
+ <div class="section-head"><h2>נכסים והתחייבויות</h2><button class="primary" onclick="openRecord()">＋ הוספה</button></div>
+ <div id="recordsList"></div>
+</section>
+<section id="transactions" class="panel">
+ <div class="section-head"><h2>הכנסות והוצאות</h2><button class="primary" onclick="openTransaction()">＋ הוספה</button></div>
+ <div id="transactionsList"></div>
+</section>
+<section id="backup" class="panel">
+ <div class="section-head"><h2>גיבוי והגדרות</h2></div>
+ <div class="card">
+  <strong>גיבוי הנתונים</strong><p class="sub">מומלץ להוריד גיבוי מדי פעם ולשמור אותו במקום בטוח.</p>
+  <div class="toolbar"><button class="primary" onclick="exportData()">ייצוא גיבוי</button><button class="secondary" onclick="document.getElementById('importFile').click()">שחזור מגיבוי</button><input id="importFile" type="file" accept="application/json" hidden onchange="importData(event)"></div>
+ </div>
+ <div class="notice">המידע נשמר בדפדפן במכשיר שבו אתה משתמש. מחיקת נתוני Safari או החלפת מכשיר עלולות למחוק אותו. שמור גיבוי באופן קבוע. אין כאן סנכרון אוטומטי בין מכשירים.</div>
+ <div class="card" style="margin-top:12px"><strong>פרטי האפליקציה</strong><p class="sub">גרסה ראשונה · שימוש אישי · ללא חשבון משתמש</p><button class="secondary" onclick="if(confirm('למחוק את כל הנתונים מהמכשיר? פעולה זו אינה הפיכה ללא גיבוי.')){localStorage.removeItem(KEY);data={records:[],transactions:[]};render()}">מחיקת כל הנתונים</button></div>
+</section>
+<footer>גרסה ראשונה · הנתונים נשמרים מקומית בדפדפן שלך</footer>
+</main>
+
+<dialog id="recordDialog">
+ <h3 id="recordTitle">הוספת נכס או התחייבות</h3>
+ <form id="recordForm" method="dialog">
+  <input type="hidden" id="recordId">
+  <div class="formgrid">
+   <div><label>סוג</label><select id="recordType"><option value="asset">נכס</option><option value="liability">התחייבות</option></select></div>
+   <div><label>קטגוריה</label><select id="recordCategory"><option>חשבון בנק</option><option>מזומן</option><option>השקעות בבורסה</option><option>קרן השתלמות</option><option>קופת גמל</option><option>פנסיה</option><option>נדל״ן</option><option>רכב</option><option>משכנתא</option><option>הלוואה</option><option>אחר</option></select></div>
+   <div class="full"><label>שם / תיאור</label><input id="recordName" required placeholder="לדוגמה: חשבון עו״ש, דירה, קרן פנסיה"></div>
+   <div><label>שווי בש״ח</label><input id="recordAmount" type="number" min="0" step="0.01" required placeholder="0"></div>
+   <div><label>תאריך עדכון</label><input id="recordDate" type="date" required></div>
+   <div class="full"><label>הערות (לא חובה)</label><textarea id="recordNote"></textarea></div>
+  </div>
+  <div class="modal-actions"><button class="primary" type="submit">שמירה</button><button class="secondary" type="button" onclick="recordDialog.close()">ביטול</button></div>
+ </form>
+</dialog>
+<dialog id="transactionDialog">
+ <h3 id="transactionTitle">הוספת הכנסה או הוצאה</h3>
+ <form id="transactionForm" method="dialog">
+  <input type="hidden" id="transactionId">
+  <div class="formgrid">
+   <div><label>סוג תנועה</label><select id="transactionType"><option value="income">הכנסה</option><option value="expense">הוצאה</option></select></div>
+   <div><label>קטגוריה</label><input id="transactionCategory" required placeholder="לדוגמה: משכורת, מזון"></div>
+   <div class="full"><label>תיאור</label><input id="transactionName" required placeholder="לדוגמה: משכורת דצמבר"></div>
+   <div><label>סכום בש״ח</label><input id="transactionAmount" type="number" min="0" step="0.01" required></div>
+   <div><label>תאריך</label><input id="transactionDate" type="date" required></div>
+  </div>
+  <div class="modal-actions"><button class="primary" type="submit">שמירה</button><button class="secondary" type="button" onclick="transactionDialog.close()">ביטול</button></div>
+ </form>
+</dialog>
+<script>
+const KEY='my-finance-app-v1';
+let data={records:[],transactions:[]};
+try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&Array.isArray(saved.records)&&Array.isArray(saved.transactions))data=saved}catch(e){}
+const $=id=>document.getElementById(id);
+const money=n=>new Intl.NumberFormat('he-IL',{style:'currency',currency:'ILS',maximumFractionDigits:0}).format(n||0);
+const today=()=>new Date().toISOString().slice(0,10);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function monthSum(type){let m=today().slice(0,7);return data.transactions.filter(t=>t.type===type&&t.date?.startsWith(m)).reduce((s,t)=>s+Number(t.amount),0)}
+function render(){
+ const assets=data.records.filter(r=>r.type==='asset').reduce((s,r)=>s+Number(r.amount),0);
+ const debts=data.records.filter(r=>r.type==='liability').reduce((s,r)=>s+Number(r.amount),0);
+ const inc=monthSum('income'),exp=monthSum('expense');
+ $('netWorth').textContent=money(assets-debts);$('assetsTotal').textContent=money(assets);$('liabilitiesTotal').textContent=money(debts);$('incomeTotal').textContent=money(inc);$('expenseTotal').textContent=money(exp);
+ $('overviewAssets').textContent=money(assets);$('overviewLiabilities').textContent=money(debts);$('cashFlow').textContent=money(inc-exp);
+ $('recordsList').innerHTML=data.records.length?data.records.map(r=>`<div class="card"><div class="item"><div><strong>${esc(r.name)}</strong><div class="sub">${esc(r.category)} · ${r.type==='asset'?'נכס':'התחייבות'} · עודכן ${esc(r.date||'')}</div></div><b class="amount ${r.type==='asset'?'positive':'negative'}">${money(r.amount)}</b></div>${r.note?`<div class="sub">${esc(r.note)}</div>`:''}<div class="actions"><button class="secondary" onclick="editRecord('${r.id}')">עריכה</button><button class="secondary" onclick="deleteRecord('${r.id}')">מחיקה</button></div></div>`).join(''):'<div class="card empty">עדיין לא הוספת נכסים או התחייבויות.<br>לחץ על ״הוספה״ כדי להתחיל.</div>';
+ const sorted=[...data.transactions].sort((a,b)=>b.date.localeCompare(a.date));
+ $('transactionsList').innerHTML=sorted.length?sorted.map(t=>`<div class="card"><div class="item"><div><strong>${esc(t.name)}</strong><div class="sub">${esc(t.category)} · ${esc(t.date)}</div></div><b class="amount ${t.type==='income'?'positive':'negative'}">${t.type==='income'?'+':'−'}${money(t.amount)}</b></div><div class="actions"><button class="secondary" onclick="editTransaction('${t.id}')">עריכה</button><button class="secondary" onclick="deleteTransaction('${t.id}')">מחיקה</button></div></div>`).join(''):'<div class="card empty">עדיין אין תנועות. הוסף הכנסות והוצאות כדי לעקוב אחרי התזרים.</div>';
+}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab))}));
+function openRecord(r=null){$('recordForm').reset();$('recordId').value=r?.id||'';$('recordTitle').textContent=r?'עריכת פריט':'הוספת נכס או התחייבות';$('recordType').value=r?.type||'asset';$('recordCategory').value=r?.category||'חשבון בנק';$('recordName').value=r?.name||'';$('recordAmount').value=r?.amount??'';$('recordDate').value=r?.date||today();$('recordNote').value=r?.note||'';$('recordDialog').showModal()}
+function editRecord(id){openRecord(data.records.find(x=>x.id===id))}
+function deleteRecord(id){if(confirm('למחוק את הפריט?')){data.records=data.records.filter(x=>x.id!==id);save()}}
+$('recordForm').addEventListener('submit',e=>{e.preventDefault();let id=$('recordId').value||crypto.randomUUID();let item={id,type:$('recordType').value,category:$('recordCategory').value,name:$('recordName').value.trim(),amount:Number($('recordAmount').value),date:$('recordDate').value,note:$('recordNote').value.trim()};let i=data.records.findIndex(x=>x.id===id);if(i>=0)data.records[i]=item;else data.records.push(item);$('recordDialog').close();save()});
+function openTransaction(t=null){$('transactionForm').reset();$('transactionId').value=t?.id||'';$('transactionTitle').textContent=t?'עריכת תנועה':'הוספת הכנסה או הוצאה';$('transactionType').value=t?.type||'expense';$('transactionCategory').value=t?.category||'';$('transactionName').value=t?.name||'';$('transactionAmount').value=t?.amount??'';$('transactionDate').value=t?.date||today();$('transactionDialog').showModal()}
+function editTransaction(id){openTransaction(data.transactions.find(x=>x.id===id))}
+function deleteTransaction(id){if(confirm('למחוק את התנועה?')){data.transactions=data.transactions.filter(x=>x.id!==id);save()}}
+$('transactionForm').addEventListener('submit',e=>{e.preventDefault();let id=$('transactionId').value||crypto.randomUUID();let item={id,type:$('transactionType').value,category:$('transactionCategory').value.trim(),name:$('transactionName').value.trim(),amount:Number($('transactionAmount').value),date:$('transactionDate').value};let i=data.transactions.findIndex(x=>x.id===id);if(i>=0)data.transactions[i]=item;else data.transactions.push(item);$('transactionDialog').close();save()});
+function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='my-finance-backup-'+today()+'.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(e){let f=e.target.files[0];if(!f)return;let reader=new FileReader();reader.onload=()=>{try{let x=JSON.parse(reader.result);if(!Array.isArray(x.records)||!Array.isArray(x.transactions))throw Error();if(confirm('השחזור יחליף את כל הנתונים הקיימים. להמשיך?')){data=x;save();alert('הגיבוי שוחזר בהצלחה')}}catch(err){alert('קובץ הגיבוי אינו תקין')}};reader.readAsText(f);e.target.value=''}
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
+</script>
+</body></html>
